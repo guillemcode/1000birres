@@ -208,6 +208,60 @@
         tr:last-child td {
             border-bottom: none;
         }
+
+        /* VISUALITZACIÓ DE BIRRES EN EMOJIS ESGLAONADA */
+        #birres-emoji {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 4px;
+            padding: 6px;
+            line-height: 1.2;
+        }
+
+        .beer-item {
+            display: inline-block;
+            font-size: 1.25em;
+            opacity: 0;
+            transform: scale(0.2) translateY(14px) rotate(-18deg);
+            transition: transform 0.2s ease, filter 0.2s ease;
+            cursor: default;
+            user-select: none;
+        }
+
+        .beer-item.is-visible {
+            animation: beerPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) forwards;
+        }
+
+        /* Detall extra en passar/tocar una birra ja visible */
+        .beer-item.is-visible:hover {
+            transform: scale(1.35) rotate(8deg);
+            filter: drop-shadow(0 0 6px rgba(243, 156, 18, 0.7));
+            z-index: 2;
+        }
+
+        @keyframes beerPopIn {
+            0% {
+                opacity: 0;
+                transform: scale(0.2) translateY(14px) rotate(-18deg);
+            }
+            70% {
+                opacity: 1;
+                transform: scale(1.15) translateY(-2px) rotate(6deg);
+            }
+            100% {
+                opacity: 1;
+                transform: scale(1) translateY(0) rotate(0deg);
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .beer-item {
+                opacity: 1;
+                transform: none;
+                animation: none !important;
+            }
+        }
     </style>
 </head>
 <body>
@@ -285,7 +339,7 @@
     </div>
 
     <!-- Birres en emojis -->
-    <div class="table-wrapper">
+    <div class="table-wrapper" id="beers-visual-section">
         <h3>Visualització de les birres fetes:</h3>
         <div id="birres-emoji"></div>
     </div>
@@ -396,11 +450,43 @@
             predRitme.innerText = "Comenceu a beure per calcular la predicció!";
         }
 
-        // Emoji birres totals
-
+        // Emoji birres totals amb aparició esglaonada en fer scroll
         const emojiBirres = document.getElementById('birres-emoji');
+        const fragment = document.createDocumentFragment();
 
-        emojiBirres.innerText = '🍺'.repeat(totalBirres);
+        for (let i = 0; i < totalBirres; i++) {
+            const span = document.createElement('span');
+            span.className = 'beer-item';
+            span.textContent = '🍺';
+            span.title = `Birra #${i + 1}`;
+            // Retard esglaonat suau amb límit màxim per no allargar massa l'espera
+            const delay = Math.min(i * 12, 1100);
+            span.style.setProperty('--delay', `${delay}ms`);
+            fragment.appendChild(span);
+        }
+
+        emojiBirres.appendChild(fragment);
+
+        const beerItems = emojiBirres.querySelectorAll('.beer-item');
+        const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        if (prefersReducedMotion || !('IntersectionObserver' in window)) {
+            beerItems.forEach(item => item.classList.add('is-visible'));
+        } else {
+            const beerObserver = new IntersectionObserver((entries, observer) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        beerItems.forEach(item => item.classList.add('is-visible'));
+                        observer.unobserve(entry.target);
+                    }
+                });
+            }, {
+                threshold: 0.15,
+                rootMargin: '0px 0px -20px 0px'
+            });
+
+            beerObserver.observe(document.getElementById('beers-visual-section'));
+        }
 
         // Preparar dades exteses per a les gràfiques (X-axis fins al final)
         let labels = [];
