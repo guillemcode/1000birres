@@ -213,8 +213,8 @@
         #birres-emoji {
             display: flex;
             flex-wrap: wrap;
-            justify-content: center;
-            gap: 4px;
+            justify-content: start;
+            gap: 0px;
             padding: 6px;
             line-height: 1.2;
         }
@@ -231,13 +231,6 @@
 
         .beer-item.is-visible {
             animation: beerPopIn 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) var(--delay, 0ms) forwards;
-        }
-
-        /* Detall extra en passar/tocar una birra ja visible */
-        .beer-item.is-visible:hover {
-            transform: scale(1.35) rotate(8deg);
-            filter: drop-shadow(0 0 6px rgba(243, 156, 18, 0.7));
-            z-index: 2;
         }
 
         @keyframes beerPopIn {
@@ -460,8 +453,7 @@
             span.textContent = '🍺';
             span.title = `Birra #${i + 1}`;
             // Retard esglaonat suau amb límit màxim per no allargar massa l'espera
-            const delay = Math.min(i * 12, 1100);
-            span.style.setProperty('--delay', `${delay}ms`);
+            span.style.setProperty('--delay', `${i}ms`);
             fragment.appendChild(span);
         }
 
