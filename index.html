@@ -453,7 +453,7 @@
             span.textContent = '🍺';
             span.title = `Birra #${i + 1}`;
             // Retard esglaonat suau amb límit màxim per no allargar massa l'espera
-            span.style.setProperty('--delay', `${i}ms`);
+            span.style.setProperty('--delay', `${i*5}ms`);
             fragment.appendChild(span);
         }
 
