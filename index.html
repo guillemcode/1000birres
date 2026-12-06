@@ -210,12 +210,15 @@
         }
 
         /* VISUALITZACIÓ DE BIRRES EN EMOJIS ESGLAONADA */
+        .birres-emoji-container {
+            display: flex;
+            justify-content: center;
+            padding: 6px;
+        }
         #birres-emoji {
             display: flex;
             flex-wrap: wrap;
             justify-content: start;
-            gap: 0px;
-            padding: 6px;
             line-height: 1.2;
         }
 
@@ -334,7 +337,9 @@
     <!-- Birres en emojis -->
     <div class="table-wrapper" id="beers-visual-section">
         <h3>Visualització de les birres fetes:</h3>
-        <div id="birres-emoji"></div>
+        <div class="birres-emoji-container">
+            <div id="birres-emoji"></div>
+        </div>
     </div>
 
     <div class="final-text">
